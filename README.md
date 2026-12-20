@@ -92,7 +92,7 @@ Danach in Godot einfach wieder ▶ drücken.
 
 ## Steuerung
 - Das Spiel startet im Vollbild mit einem Startbildschirm: Weiterspielen, Neues Spiel, Optionen, Spiel verlassen
-- Optionen: Vollbild oder Fenster, Fenstergröße (alle gängigen Auflösungen, die auf den Bildschirm passen), VSync, Lautstärke der Sounds (Schieberegler). Jedes Seitenverhältnis geht (4:3, 16:10, 16:9, 21:9, 32:9 …), das Spielfeld wird einfach breiter oder höher
+- Optionen: Vollbild oder Fenster, Fenstergröße (alle gängigen Auflösungen, die auf den Bildschirm passen), VSync, Lautstärke von Sounds und Musik (Schieberegler). Jedes Seitenverhältnis geht (4:3, 16:10, 16:9, 21:9, 32:9 …), das Spielfeld wird einfach breiter oder höher
 - Esc im Spiel: Pause mit Weiterspielen, Optionen, Speichern und Beenden
 - Beim ersten Start erklärt Kalle, ein alter Pfandsammler, wie alles funktioniert. Danach taucht er immer wieder auf und erklärt Neues (Laterne um 22 Uhr, Mülleimer, Kronkorken und Skilltree, Events …)
 - Flaschen anklicken (oder mit gedrückter Maustaste drüberwischen) → in die Tasche. Drüberwischen leert auch Mülleimer und Kästen

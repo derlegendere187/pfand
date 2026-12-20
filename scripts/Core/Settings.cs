@@ -5,7 +5,7 @@ using Godot;
 namespace Pfand.Core;
 
 /// <summary>
-/// Einstellungen: Anzeige (Vollbild oder Fenster, Fenstergröße, VSync) und Lautstärke der Sounds.
+/// Einstellungen: Anzeige (Vollbild oder Fenster, Fenstergröße, VSync) und Lautstärke von Sounds und Musik.
 /// Liegen getrennt vom Spielstand in user://settings.cfg.
 /// </summary>
 public static class Settings
@@ -17,9 +17,13 @@ public static class Settings
     public static bool VSync = true;
     /// <summary>Lautstärke der Soundeffekte in Prozent (0 = aus, 100 = voll).</summary>
     public static int SoundVolume = 100;
+    /// <summary>Lautstärke der Hintergrundmusik in Prozent (0 = aus, 100 = voll).</summary>
+    public static int MusicVolume = 70;
 
     /// <summary>Kanal, über den alle Soundeffekte laufen. Seine Lautstärke ist der Regler in den Optionen.</summary>
     public const string SfxBus = "Effekte";
+    /// <summary>Kanal für die Hintergrundmusik. Ein Musik-Player muss nur Bus = MusicBus setzen.</summary>
+    public const string MusicBus = "Musik";
 
     /// <summary>Gängige Auflösungen aller Seitenverhältnisse. Angeboten wird, was auf den Bildschirm passt.</summary>
     static readonly (int w, int h)[] Common =
@@ -37,6 +41,7 @@ public static class Settings
         WindowSize = new Vector2I((int)cfg.GetValue("display", "width", 1280), (int)cfg.GetValue("display", "height", 800));
         VSync = (bool)cfg.GetValue("display", "vsync", true);
         SoundVolume = Mathf.Clamp((int)cfg.GetValue("audio", "sounds", 100), 0, 100);
+        MusicVolume = Mathf.Clamp((int)cfg.GetValue("audio", "music", 70), 0, 100);
     }
 
     public static void Save()
@@ -47,6 +52,7 @@ public static class Settings
         cfg.SetValue("display", "height", WindowSize.Y);
         cfg.SetValue("display", "vsync", VSync);
         cfg.SetValue("audio", "sounds", SoundVolume);
+        cfg.SetValue("audio", "music", MusicVolume);
         cfg.Save(Path);
     }
 
@@ -74,19 +80,25 @@ public static class Settings
 
     static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
 
-    /// <summary>Kanal für die Soundeffekte anlegen (falls nötig) und auf die eingestellte Lautstärke setzen.</summary>
+    /// <summary>Kanäle für Sounds und Musik anlegen (falls nötig) und auf die eingestellte Lautstärke setzen.</summary>
     public static void ApplyAudio()
     {
-        int bus = AudioServer.GetBusIndex(SfxBus);
+        SetBus(SfxBus, SoundVolume);
+        SetBus(MusicBus, MusicVolume);
+    }
+
+    static void SetBus(string name, int percent)
+    {
+        int bus = AudioServer.GetBusIndex(name);
         if (bus < 0)
         {
             bus = AudioServer.BusCount;
             AudioServer.AddBus(bus);
-            AudioServer.SetBusName(bus, SfxBus);
+            AudioServer.SetBusName(bus, name);
             AudioServer.SetBusSend(bus, "Master");
         }
-        AudioServer.SetBusMute(bus, SoundVolume <= 0);
-        AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(SoundVolume / 100f));
+        AudioServer.SetBusMute(bus, percent <= 0);
+        AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(percent / 100f));
     }
 
     public static void Apply()

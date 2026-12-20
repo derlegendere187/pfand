@@ -90,11 +90,11 @@ public static class MenuKit
     }
 }
 
-/// <summary>Optionen: Anzeigemodus, Auflösung, VSync, Sound-Lautstärke. Änderungen gelten sofort und werden gespeichert.</summary>
+/// <summary>Optionen: Anzeigemodus, Auflösung, VSync, Lautstärke von Sounds und Musik. Änderungen gelten sofort und werden gespeichert.</summary>
 public partial class OptionsPanel : PanelContainer
 {
     public event Action Back;
-    Label _mode, _res, _vsync, _sounds;
+    Label _mode, _res, _vsync, _sounds, _music;
     double _previewAt;
     Button _resLeft, _resRight;
 
@@ -110,6 +110,7 @@ public partial class OptionsPanel : PanelContainer
         _res = Row(col, "Auflösung", () => StepRes(-1), () => StepRes(1), out _resLeft, out _resRight);
         _vsync = Row(col, "VSync", () => Change(() => Settings.VSync = !Settings.VSync), () => Change(() => Settings.VSync = !Settings.VSync), out _, out _);
         _sounds = SliderRow(col, "Sounds", Settings.SoundVolume, SetSounds);
+        _music = SliderRow(col, "Musik", Settings.MusicVolume, SetMusic);
 
         var back = MenuKit.Button("ZURÜCK", true);
         back.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -172,6 +173,14 @@ public partial class OptionsPanel : PanelContainer
         return val;
     }
 
+    void SetMusic(int v)
+    {
+        Settings.MusicVolume = v;
+        Settings.ApplyAudio();
+        Settings.Save();
+        Refresh();
+    }
+
     void SetSounds(int v)
     {
         Settings.SoundVolume = v;
@@ -208,6 +217,7 @@ public partial class OptionsPanel : PanelContainer
         _resLeft.Disabled = _resRight.Disabled = Settings.Fullscreen;
         _vsync.Text = Settings.VSync ? "An" : "Aus";
         _sounds.Text = Settings.SoundVolume <= 0 ? "Aus" : $"{Settings.SoundVolume} %";
+        _music.Text = Settings.MusicVolume <= 0 ? "Aus" : $"{Settings.MusicVolume} %";
     }
 }
 
