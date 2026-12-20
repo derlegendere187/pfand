@@ -105,6 +105,7 @@ public partial class AlbumBook : Control
         _spread = to;
         _dir = dir;
         _flip = 0;
+        Sfx.Play("blaettern");
         QueueRedraw();
     }
 

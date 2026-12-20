@@ -74,7 +74,7 @@ public partial class UpgradeTile : Control
         else if (_down)
         {
             _down = false;
-            GameState.I.TryBuy(Def);
+            Sfx.Play(GameState.I.TryBuy(Def) ? "kaufen" : "geht_nicht");
             QueueRedraw();
         }
         AcceptEvent();

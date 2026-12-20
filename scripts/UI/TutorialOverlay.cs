@@ -203,6 +203,7 @@ public partial class TutorialOverlay : Control
         _typed = 0;
         _text.VisibleCharacters = 0;
         _autoT = 0;
+        Sfx.Play("kalle");
         _blocking = !task;
         _dim.MouseFilter = task ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
         _next.Visible = !task;
@@ -217,7 +218,7 @@ public partial class TutorialOverlay : Control
     void OnNext()
     {
         // Erster Klick zeigt den ganzen Text, der zweite blättert weiter
-        if (_typed < _text.Text.Length) { _typed = _text.Text.Length; return; }
+        if (_typed < _text.Text.Length) { _typed = _text.Text.Length; Sfx.Stop("kalle"); return; }
         if (_page < _pages.Length - 1) { _page++; ShowPage(); return; }
 
         var gs = GameState.I;

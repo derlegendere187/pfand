@@ -146,6 +146,7 @@ public partial class ParkView : Control
             var ev = EventDefs.Get(flyer.EventId);
             Sim.Flyer = null;
             gs.TryStartEvent(ev, free: true);
+            Sfx.Play("fanfare");
             Float(pos, ev.Name + "!", Palette.MoneyText);
             return;
         }
@@ -156,7 +157,7 @@ public partial class ParkView : Control
         // Solange der Automat zählt, passt nichts Neues in die Tasche (außer mit "Zweite Hand")
         if (!gs.CanCollectWhileFeeding)
         {
-            if (isClick) Float(pos, "Automat zählt …", Palette.Muted);
+            if (isClick) { Float(pos, "Automat zählt …", Palette.Muted); Sfx.Play("geht_nicht"); }
             return;
         }
 
@@ -182,7 +183,7 @@ public partial class ParkView : Control
         {
             if (crate.Owner != null)
             {
-                if (isClick) Float(pos, "Gehört noch wem!", Palette.BadText);
+                if (isClick) { Float(pos, "Gehört noch wem!", Palette.BadText); Sfx.Play("geht_nicht"); }
                 return;
             }
             if (isClick || crate.Bottles.Count > 0) EmptyInto(crate.Bottles, pos, isClick);
@@ -209,11 +210,13 @@ public partial class ParkView : Control
         if (got > 0)
         {
             Float(hits[0].Pos, $"+{got}", Palette.GoodText);
+            Sfx.Play("aufheben");
             gs.Notify();
         }
         else if (isClick)
         {
             Float(hits[0].Pos, "Tasche voll!", Palette.BadText);
+            Sfx.Play("geht_nicht");
         }
     }
 
@@ -245,6 +248,7 @@ public partial class ParkView : Control
         content.Clear();
         gs.CollectedByHand += n;
         Float(pos, $"+{GameState.Euro(sum).Replace("€ ", "")} ({n})", Palette.MoneyText);
+        Sfx.Play("aufheben");
         if (gs.HasSkill("lastenrad"))
         {
             if (crate != null) { Sim.Crates.Remove(crate); KastenPfand(pos + new Vector2(0, -20)); }
@@ -274,9 +278,9 @@ public partial class ParkView : Control
         int taken = 0;
         while (content.Count > 0 && gs.TryAddToBag(content[0])) { content.RemoveAt(0); taken++; }
         gs.CollectedByHand += taken;
-        if (taken > 0) Float(pos, $"+{taken}", Palette.GoodText);
+        if (taken > 0) { Float(pos, $"+{taken}", Palette.GoodText); Sfx.Play("aufheben"); }
         else if (!loud) return;
-        else if (content.Count > 0) Float(pos, "Tasche voll!", Palette.BadText);
+        else if (content.Count > 0) { Float(pos, "Tasche voll!", Palette.BadText); Sfx.Play("geht_nicht"); }
         else Float(pos, "leer", Palette.Muted);
         gs.Notify();
     }

@@ -390,10 +390,15 @@ public partial class SkillCanvas : Control
                 {
                     // Klick ohne Ziehen auf einen Knoten: lernen
                     if (!_dragging && mb.ButtonIndex == MouseButton.Left && NodeAt(mb.Position) is { } d
-                        && StateOf(d) != NodeState.Teaser && GameState.I.TryBuySkill(d))
+                        && StateOf(d) != NodeState.Teaser && !GameState.I.SkillMaxed(d))
                     {
-                        _flash = d.Id;
-                        _flashT = 0.3f;
+                        if (GameState.I.TryBuySkill(d))
+                        {
+                            _flash = d.Id;
+                            _flashT = 0.3f;
+                            Sfx.Play("kaufen");
+                        }
+                        else Sfx.Play("geht_nicht");
                     }
                     _pressed = false;
                     _dragging = false;   // sonst bleibt der Tooltip bis zum nächsten Klick weg

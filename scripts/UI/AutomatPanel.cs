@@ -66,6 +66,7 @@ public partial class AutomatPanel : PanelContainer
 
         _feedButton = new Button { Text = "EINWERFEN", CustomMinimumSize = new Vector2(0, 48) };
         _feedButton.Pressed += StartFeeding;
+        Sfx.NoClickFor(_feedButton);   // der Einwurf hat seinen eigenen „Bing“
         col.AddChild(_feedButton);
 
         // Der Bon füllt den Rest der Spalte. Lange Bons scrollen, statt das Layout zu verschieben.
@@ -122,6 +123,7 @@ public partial class AutomatPanel : PanelContainer
     public void StartFeeding()
     {
         if (_feeding || GameState.I.Bag.Count == 0) return;
+        Sfx.Play("einwerfen");
         _feeding = true;
         GameState.I.Feeding = true;
         _feedAcc = 0;

@@ -64,6 +64,7 @@ public partial class Main : Control
         _args = ParseArgs();
         Theme = PfandTheme.Build();
         GameCursor.Install(GetTree().Root);
+        Sfx.Install(GetTree());
         // Debug: Fenstergröße erzwingen, um andere Seitenverhältnisse zu prüfen
         if (_args.TryGetValue("window", out var win) && win.Split('x') is { Length: 2 } wh && int.TryParse(wh[0], out var ww) && int.TryParse(wh[1], out var hh))
         {

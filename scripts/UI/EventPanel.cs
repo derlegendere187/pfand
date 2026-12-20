@@ -51,7 +51,8 @@ public partial class EventPanel : PanelContainer
             col.AddChild(c.Info);
             c.Start = new Button { CustomMinimumSize = new Vector2(0, 36), ClipText = true };
             c.Start.AddThemeFontSizeOverride("font_size", 22);
-            c.Start.Pressed += () => GameState.I.TryStartEvent(def);
+            c.Start.Pressed += () => Sfx.Play(GameState.I.TryStartEvent(def) ? "fanfare" : "geht_nicht");
+            Sfx.NoClickFor(c.Start);
             col.AddChild(c.Start);
             _cards.Add(c);
             list.AddChild(c.Root);
