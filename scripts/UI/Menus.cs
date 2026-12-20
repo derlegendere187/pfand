@@ -26,6 +26,43 @@ public static class MenuKit
         return b;
     }
 
+    /// <summary>Schieberegler im Holz-Stil: dunkle Rille, goldene Füllung, Holzknopf zum Ziehen.</summary>
+    public static HSlider Slider()
+    {
+        var s = new HSlider { MinValue = 0, MaxValue = 100, Step = 5, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        var track = new StyleBoxFlat { BgColor = Wood.Slot, BorderColor = Wood.Edge, ContentMarginTop = 6, ContentMarginBottom = 6 };
+        track.SetBorderWidthAll(3);
+        var fill = new StyleBoxFlat { BgColor = Wood.Accent, BorderColor = Wood.Edge, ContentMarginTop = 6, ContentMarginBottom = 6 };
+        fill.SetBorderWidthAll(3);
+        var fillHot = (StyleBoxFlat)fill.Duplicate();
+        fillHot.BgColor = Wood.Nail;
+        s.AddThemeStyleboxOverride("slider", track);
+        s.AddThemeStyleboxOverride("grabber_area", fill);
+        s.AddThemeStyleboxOverride("grabber_area_highlight", fillHot);
+        s.AddThemeIconOverride("grabber", Knob(Wood.Plank2, Wood.GrainLight));
+        s.AddThemeIconOverride("grabber_highlight", Knob(Wood.GrainLight, Wood.Nail));
+        s.AddThemeIconOverride("grabber_disabled", Knob(Wood.Off, Wood.OffHi));
+        return s;
+    }
+
+    /// <summary>Holzknopf des Reglers als kleines Pixelbild (Rand, helle Oberkante, dunkle Unterkante).</summary>
+    static ImageTexture Knob(Color fill, Color hi)
+    {
+        const int W = 8, H = 12, P = 3;   // in Kunst-Pixeln, ein Kunst-Pixel = 3 Bildschirm-Pixel
+        var img = Image.CreateEmpty(W * P, H * P, false, Image.Format.Rgba8);
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                bool corner = (x == 0 || x == W - 1) && (y == 0 || y == H - 1);
+                if (corner) continue;
+                bool edge = x == 0 || y == 0 || x == W - 1 || y == H - 1;
+                var c = edge ? Wood.Edge : y == 1 ? hi : y >= H - 3 ? Wood.GrainDark : fill;
+                if (!edge && (x == 3 || x == 4) && y >= 4 && y <= H - 5) c = Wood.GrainDark;   // Rille zum Anfassen
+                img.FillRect(new Rect2I(x * P, y * P, P, P), c);
+            }
+        return ImageTexture.CreateFromImage(img);
+    }
+
     public static Button Arrow(string text)
     {
         var b = new Button { Text = text, CustomMinimumSize = new Vector2(44, 40) };
@@ -53,11 +90,12 @@ public static class MenuKit
     }
 }
 
-/// <summary>Optionen: Anzeigemodus, Auflösung, VSync. Änderungen gelten sofort und werden gespeichert.</summary>
+/// <summary>Optionen: Anzeigemodus, Auflösung, VSync, Sound-Lautstärke. Änderungen gelten sofort und werden gespeichert.</summary>
 public partial class OptionsPanel : PanelContainer
 {
     public event Action Back;
-    Label _mode, _res, _vsync;
+    Label _mode, _res, _vsync, _sounds;
+    double _previewAt;
     Button _resLeft, _resRight;
 
     public override void _Ready()
@@ -71,6 +109,7 @@ public partial class OptionsPanel : PanelContainer
         _mode = Row(col, "Anzeige", () => Change(() => Settings.Fullscreen = !Settings.Fullscreen), () => Change(() => Settings.Fullscreen = !Settings.Fullscreen), out _, out _);
         _res = Row(col, "Auflösung", () => StepRes(-1), () => StepRes(1), out _resLeft, out _resRight);
         _vsync = Row(col, "VSync", () => Change(() => Settings.VSync = !Settings.VSync), () => Change(() => Settings.VSync = !Settings.VSync), out _, out _);
+        _sounds = SliderRow(col, "Sounds", Settings.SoundVolume, SetSounds);
 
         var back = MenuKit.Button("ZURÜCK", true);
         back.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -110,6 +149,40 @@ public partial class OptionsPanel : PanelContainer
         Refresh();
     }
 
+    /// <summary>Zeile mit Schieberegler (0–100) statt Pfeilen, rechts daneben der Wert.</summary>
+    Label SliderRow(VBoxContainer col, string name, int value, Action<int> changed)
+    {
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        var cap = PfandTheme.Text(name, 30, Wood.Ink);
+        cap.CustomMinimumSize = new Vector2(170, 0);
+        cap.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(cap);
+        var slider = MenuKit.Slider();
+        slider.CustomMinimumSize = new Vector2(278, 40);
+        slider.Value = value;
+        slider.ValueChanged += v => changed((int)v);
+        row.AddChild(slider);
+        var val = PfandTheme.Text("", 30, Wood.Accent);
+        val.CustomMinimumSize = new Vector2(100, 0);
+        val.HorizontalAlignment = HorizontalAlignment.Right;
+        val.VerticalAlignment = VerticalAlignment.Center;
+        row.AddChild(val);
+        col.AddChild(row);
+        return val;
+    }
+
+    void SetSounds(int v)
+    {
+        Settings.SoundVolume = v;
+        Settings.ApplyAudio();
+        Settings.Save();
+        Refresh();
+        // Hörprobe in der neuen Lautstärke, beim Ziehen nicht bei jedem Schritt
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now - _previewAt > 0.15) { _previewAt = now; Sfx.Play("aufheben"); }
+    }
+
     void StepRes(int dir)
     {
         if (Settings.Fullscreen) return;
@@ -134,6 +207,7 @@ public partial class OptionsPanel : PanelContainer
         _res.AddThemeColorOverride("font_color", Settings.Fullscreen ? Wood.Muted : Wood.Accent);
         _resLeft.Disabled = _resRight.Disabled = Settings.Fullscreen;
         _vsync.Text = Settings.VSync ? "An" : "Aus";
+        _sounds.Text = Settings.SoundVolume <= 0 ? "Aus" : $"{Settings.SoundVolume} %";
     }
 }
 
@@ -228,6 +302,9 @@ public partial class TitleScreen : Control
         holder.AddChild(confirm);
 
     }
+
+    /// <summary>Gleich die Optionen zeigen (Debug: --title --open=options).</summary>
+    public void ShowOptions() => ShowOnly(_options);
 
     void ShowOnly(Control c)
     {

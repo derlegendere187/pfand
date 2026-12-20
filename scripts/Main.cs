@@ -65,6 +65,8 @@ public partial class Main : Control
         Theme = PfandTheme.Build();
         GameCursor.Install(GetTree().Root);
         Sfx.Install(GetTree());
+        Settings.Load();
+        Settings.ApplyAudio();   // Sound-Lautstärke gilt immer, auch mit Debug-Parametern
         // Debug: Fenstergröße erzwingen, um andere Seitenverhältnisse zu prüfen
         if (_args.TryGetValue("window", out var win) && win.Split('x') is { Length: 2 } wh && int.TryParse(wh[0], out var ww) && int.TryParse(wh[1], out var hh))
         {
@@ -80,7 +82,6 @@ public partial class Main : Control
             StartGame(true);
             return;
         }
-        Settings.Load();
         if (_args.Count == 0) Settings.Apply();
         if (_args.TryGetValue("screenshot", out var shotT)) { _shotPath = shotT; _shotDelay = 2; _startMs = Time.GetTicksMsec(); }
         var bg = new ColorRect { Color = Wood.Bg };
@@ -94,6 +95,7 @@ public partial class Main : Control
             StartGame(cont);
         };
         AddChild(title);
+        if (_args.TryGetValue("open", out var openTitle) && openTitle == "options") title.CallDeferred(TitleScreen.MethodName.ShowOptions);
     }
 
     /// <summary>Spiel aufbauen. cont = Spielstand laden, sonst neu mit Einführung.</summary>

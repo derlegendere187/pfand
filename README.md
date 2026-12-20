@@ -92,7 +92,7 @@ Danach in Godot einfach wieder ▶ drücken.
 
 ## Steuerung
 - Das Spiel startet im Vollbild mit einem Startbildschirm: Weiterspielen, Neues Spiel, Optionen, Spiel verlassen
-- Optionen: Vollbild oder Fenster, Fenstergröße (alle gängigen Auflösungen, die auf den Bildschirm passen), VSync. Jedes Seitenverhältnis geht (4:3, 16:10, 16:9, 21:9, 32:9 …), das Spielfeld wird einfach breiter oder höher
+- Optionen: Vollbild oder Fenster, Fenstergröße (alle gängigen Auflösungen, die auf den Bildschirm passen), VSync, Lautstärke der Sounds (Schieberegler). Jedes Seitenverhältnis geht (4:3, 16:10, 16:9, 21:9, 32:9 …), das Spielfeld wird einfach breiter oder höher
 - Esc im Spiel: Pause mit Weiterspielen, Optionen, Speichern und Beenden
 - Beim ersten Start erklärt Kalle, ein alter Pfandsammler, wie alles funktioniert. Danach taucht er immer wieder auf und erklärt Neues (Laterne um 22 Uhr, Mülleimer, Kronkorken und Skilltree, Events …)
 - Flaschen anklicken (oder mit gedrückter Maustaste drüberwischen) → in die Tasche. Drüberwischen leert auch Mülleimer und Kästen
@@ -136,7 +136,7 @@ Nach `--` anhängen, z. B. `... --path . -- --fresh --money=50`:
 | `--feedtest` | Tasche füllen und nach 1 s automatisch einwerfen |
 | `--event=konzert` | Event gratis sofort starten (`geburtstag`, `bierball`, `konzert`, `feiertag`, `maennertag`, `oktoberfest`, Aktionen: `pfandaktion`, `happyhour`, `gluecksstraehne`) |
 | `--flyer=happyhour` | nach 1 s einen Aktions-Flyer in den Park legen (`pfandaktion`, `happyhour`, `gluecksstraehne`) |
-| `--open=skills` | Skilltree, Album (`album`), Statistik (`stats`), Events-Tab (`events`) öffnen |
+| `--open=skills` | Skilltree, Album (`album`), Statistik (`stats`), Events-Tab (`events`) öffnen; mit `--title` öffnet `--open=options` die Optionen |
 | `--time=0.7` | Tageszeit setzen (0–1; ab 0.62 Abend, ab 0.82 Nacht) |
 | `--speed=4` | Spiel schneller laufen lassen |
 | `--screenshot=PFAD --shotdelay=3` | Bildschirmfoto speichern und beenden |

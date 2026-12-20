@@ -89,7 +89,7 @@ public partial class Sfx : Node
         var shape = Shape.TryGetValue(name, out var sh) ? sh : (pitch: 1f, cutoff: 0f);
         p.VolumeDb = cfg.db;
         p.PitchScale = pitch * shape.pitch * (1 + s._rng.RandfRange(-cfg.jitter, cfg.jitter));
-        p.Bus = shape.cutoff > 0 ? LowpassBus(shape.cutoff) : "Master";
+        p.Bus = shape.cutoff > 0 ? LowpassBus(shape.cutoff) : Pfand.Core.Settings.SfxBus;
         p.Play();
         s._playing[name] = p;
     }
@@ -108,7 +108,7 @@ public partial class Sfx : Node
         int i = AudioServer.BusCount;
         AudioServer.AddBus(i);
         AudioServer.SetBusName(i, bus);
-        AudioServer.SetBusSend(i, "Master");
+        AudioServer.SetBusSend(i, Pfand.Core.Settings.SfxBus);   // läuft danach durch den Lautstärke-Regler
         AudioServer.AddBusEffect(i, new AudioEffectLowPassFilter { CutoffHz = cutoff, Resonance = 0.5f });
         return bus;
     }
